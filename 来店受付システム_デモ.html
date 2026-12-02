@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>来店相談 受付システム（デモ用・架空）</title>
+<style>
+:root {
+  --bg: #eef1f5; --panel: #ffffff; --ink: #1f2937; --muted: #5b6472; --line: #c9d1dc;
+  --head: #1e3a5f; --head-ink: #ffffff; --accent: #1e5aa8; --accent-ink: #ffffff;
+  --filled: #fff8db; --filled-line: #d9a400; --flash: #ffe27a; --ok: #0f7a3d; --nav: #dde4ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11161d; --panel: #1a2230; --ink: #e5e9f0; --muted: #a3adbb; --line: #3a4658;
+    --head: #0e2440; --head-ink: #ffffff; --accent: #6aa3f0; --accent-ink: #0b1220;
+    --filled: #3a3315; --filled-line: #d9a400; --flash: #6b5a12; --ok: #5fd08f; --nav: #222c3b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Yu Gothic UI", "Meiryo", system-ui, sans-serif; font-size: 14px; color: var(--ink); background: var(--bg); }
+header { display: flex; align-items: center; gap: 16px; padding-block: 10px; padding-inline: 20px; background: var(--head); color: var(--head-ink); }
+header h1 { margin: 0; font-size: 17px; letter-spacing: .04em; }
+header .tag { font-size: 11px; padding-block: 2px; padding-inline: 8px; border: 1px solid rgba(255,255,255,.6); border-radius: 3px; }
+header .who { margin-inline-start: auto; font-size: 12px; opacity: .9; }
+.layout { display: grid; grid-template-columns: 180px 1fr; min-height: calc(100vh - 44px); }
+nav { background: var(--nav); padding-block: 12px; border-inline-end: 1px solid var(--line); }
+nav span { display: block; padding-block: 8px; padding-inline: 18px; color: var(--muted); }
+nav span.on { background: var(--panel); color: var(--accent); font-weight: 700; border-inline-start: 4px solid var(--accent); }
+main { padding-block: 16px 120px; padding-inline: 24px; max-width: 1100px; }
+.crumb { color: var(--muted); font-size: 12px; margin-block-end: 6px; }
+h2 { font-size: 18px; margin-block: 0 4px; }
+.note { color: var(--muted); font-size: 12px; margin-block: 0 14px; }
+fieldset { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; margin-block: 0 14px; margin-inline: 0; padding-block: 8px 14px; padding-inline: 16px; }
+legend { font-weight: 700; padding-inline: 6px; color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; }
+.wide { grid-column: 1 / -1; }
+.field { border-inline-start: 3px solid transparent; padding-block: 4px; padding-inline: 8px; border-radius: 3px; transition: background-color .6s; }
+.field.filled { background: var(--filled); border-inline-start-color: var(--filled-line); }
+.field.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { 0% { background: var(--flash); } 100% { background: var(--filled); } }
+.field > label, .field > .lbl { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-block-end: 4px; }
+input[type=text], input[type=number], textarea { width: 100%; padding-block: 6px; padding-inline: 8px; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; }
+input[type=number] { max-width: 160px; }
+textarea { min-height: 56px; resize: vertical; }
+.unit { display: flex; align-items: center; gap: 6px; }
+.radios { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.radios label { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; color: var(--ink); font-size: 14px; }
+.actions { display: flex; gap: 10px; }
+button { font: inherit; padding-block: 7px; padding-inline: 18px; border-radius: 3px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+#saved { color: var(--ok); font-weight: 700; align-self: center; }
+.meter { position: fixed; inset-block-end: 12px; inset-inline-end: 12px; width: 300px; background: var(--panel); border: 1px dashed var(--muted); border-radius: 6px; padding-block: 10px; padding-inline: 12px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.meter b { font-size: 12px; }
+.meter dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin-block: 6px; margin-inline: 0; }
+.meter dt { color: var(--muted); }
+.meter dd { margin: 0; font-variant-numeric: tabular-nums; }
+.meter .row { display: flex; gap: 6px; }
+.meter button { padding-block: 3px; padding-inline: 10px; font-size: 12px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { display: none; } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>来店相談 受付システム</h1>
+  <span class="tag">デモ用・架空の画面</span>
+  <span class="who">担当：窓口 太郎　｜　受付番号 R-20261202-001</span>
+</header>
+<div class="layout">
+  <nav aria-label="メニュー">
+    <span>受付一覧</span><span class="on">新規受付</span><span>お客様検索</span><span>ご提案履歴</span><span>設定</span>
+  </nav>
+  <main>
+    <div class="crumb">新規受付 ＞ お客様情報の登録</div>
+    <h2>お客様情報の登録</h2>
+    <p class="note">※ 架空のデモ用画面です。入力内容はこのページの中だけに残り、どこにも送信されません。</p>
+    <form id="f" autocomplete="off">
+      <fieldset>
+        <legend>基本情報</legend>
+        <div class="grid">
+          <div class="field"><label for="age">年齢</label><div class="unit"><input type="number" id="age" name="age" min="0" max="120"><span>歳</span></div></div>
+          <div class="field"><span class="lbl" id="occ-l">職業</span>
+            <div class="radios" role="radiogroup" aria-labelledby="occ-l">
+              <label><input type="radio" name="occupation" value="会社員">会社員</label>
+              <label><input type="radio" name="occupation" value="公務員">公務員</label>
+              <label><input type="radio" name="occupation" value="自営業">自営業</label>
+              <label><input type="radio" name="occupation" value="パート・アルバイト">パート・アルバイト</label>
+              <label><input type="radio" name="occupation" value="その他">その他</label>
+            </div></div>
+          <div class="field wide"><label for="occupationDetail">勤務先・業種</label><input type="text" id="occupationDetail" name="occupationDetail" placeholder="例：メーカー勤務"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>家族構成</legend>
+        <div class="grid">
+          <div class="field"><span class="lbl" id="sp-l">配偶者</span>
+            <div class="radios" role="radiogroup" aria-labelledby="sp-l">
+              <label><input type="radio" name="spouse" value="あり">あり</label>
+              <label><input type="radio" name="spouse" value="なし">なし</label>
+            </div></div>
+          <div class="field"><label for="spouseAge">配偶者の年齢</label><div class="unit"><input type="number" id="spouseAge" name="spouseAge" min="0" max="120"><span>歳</span></div></div>
+          <div class="field wide"><label for="spouseWork">配偶者の就業状況</label><input type="text" id="spouseWork" name="spouseWork" placeholder="例：パート（現在は育休中）"></div>
+          <div class="field"><label for="childCount">お子さまの人数</label><div class="unit"><input type="number" id="childCount" name="childCount" min="0" max="20"><span>人</span></div></div>
+          <div class="field"><label for="childAges">お子さまの年齢</label><input type="text" id="childAges" name="childAges" placeholder="例：6歳、0歳"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>収入・お住まい</legend>
+        <div class="grid">
+          <div class="field"><label for="incomeSelf">ご本人の年収</label><div class="unit"><input type="number" id="incomeSelf" name="incomeSelf" min="0"><span>万円</span></div></div>
+          <div class="field"><label for="incomeHousehold">世帯年収</label><div class="unit"><input type="number" id="incomeHousehold" name="incomeHousehold" min="0"><span>万円</span></div></div>
+          <div class="field"><span class="lbl" id="hs-l">お住まい</span>
+            <div class="radios" role="radiogroup" aria-labelledby="hs-l">
+              <label><input type="radio" name="housing" value="持ち家">持ち家</label>
+              <label><input type="radio" name="housing" value="賃貸">賃貸</label>
+              <label><input type="radio" name="housing" value="社宅・寮">社宅・寮</label>
+              <label><input type="radio" name="housing" value="その他">その他</label>
+            </div></div>
+          <div class="field"><span class="lbl" id="hp-l">住宅購入のご予定</span>
+            <div class="radios" role="radiogroup" aria-labelledby="hp-l">
+              <label><input type="radio" name="housingPlan" value="なし">なし</label>
+              <label><input type="radio" name="housingPlan" value="検討中">検討中</label>
+              <label><input type="radio" name="housingPlan" value="予定あり">予定あり</label>
+            </div></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>ご加入中の保険</legend>
+        <div class="grid">
+          <div class="field wide"><label for="insSelf">ご本人（種類と月額保険料）</label><input type="text" id="insSelf" name="insSelf" placeholder="例：団体保険（死亡保障）月3,000円、がん保険 月2,500円"></div>
+          <div class="field wide"><label for="insSpouse">配偶者（種類と月額保険料）</label><input type="text" id="insSpouse" name="insSpouse" placeholder="例：医療保険（月額不明）"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>ご相談内容</legend>
+        <div class="grid">
+          <div class="field wide"><span class="lbl" id="rs-l">ご来店のきっかけ</span>
+            <div class="radios" role="radiogroup" aria-labelledby="rs-l">
+              <label><input type="radio" name="reason" value="お子さまの誕生">お子さまの誕生</label>
+              <label><input type="radio" name="reason" value="結婚">結婚</label>
+              <label><input type="radio" name="reason" value="住宅購入">住宅購入</label>
+              <label><input type="radio" name="reason" value="保険の見直し">保険の見直し</label>
+              <label><input type="radio" name="reason" value="その他">その他</label>
+            </div></div>
+          <div class="field wide"><label for="concerns">ご不安・ご関心ごと</label><textarea id="concerns" name="concerns" placeholder="例：万一のときの家族の生活、教育費"></textarea></div>
+          <div class="field"><label for="budget">ご希望の保険料（月額）</label><div class="unit"><input type="number" id="budget" name="budget" min="0"><span>円</span></div></div>
+          <div class="field"><label for="budgetNote">保険料の補足</label><input type="text" id="budgetNote" name="budgetNote" placeholder="例：夫婦合わせて"></div>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="primary" id="save">一時保存</button>
+        <button type="button" id="clear">入力内容をクリア</button>
+        <span id="saved" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </main>
+</div>
+<aside class="meter" aria-label="デモ用の計測">
+  <b>デモ用の計測（実際のシステムにはない表示）</b>
+  <dl>
+    <dt>計測開始</dt><dd id="m-start">—</dd>
+    <dt>最初の入力</dt><dd id="m-first">—</dd>
+    <dt>最後の入力</dt><dd id="m-last">—</dd>
+    <dt>入力済みの項目</dt><dd id="m-count">0 / 18</dd>
+  </dl>
+  <div class="row"><button type="button" id="m-go">計測開始</button><button type="button" id="m-reset">リセット</button></div>
+</aside>
+<script>
+(function () {
+  var form = document.getElementById("f");
+  var TOTAL = 18;
+  var t0 = null, first = null, last = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var clock = function (t) { return new Date(t).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); };
+  var since = function (t) { var base = t0 || first; return base ? "（開始から " + ((t - base) / 1000).toFixed(1) + " 秒）" : ""; };
+  function filledCount() {
+    var names = {};
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name) return;
+      if ((el.type === "radio" || el.type === "checkbox") ? el.checked : String(el.value).trim() !== "") names[el.name] = true;
+    });
+    return Object.keys(names).length;
+  }
+  function render() {
+    $("m-start").textContent = t0 ? clock(t0) : "—（未開始：最初の入力から計測）";
+    $("m-first").textContent = first ? clock(first) + since(first) : "—";
+    $("m-last").textContent = last ? clock(last) + since(last) : "—";
+    $("m-count").textContent = filledCount() + " / " + TOTAL;
+  }
+  function mark(el) {
+    var box = el.closest(".field");
+    if (!box) return;
+    var group = el.type === "radio" ? form.querySelector('input[name="' + el.name + '"]:checked') : el;
+    var has = group && (el.type === "radio" ? true : String(el.value).trim() !== "");
+    box.classList.remove("flash");
+    void box.offsetWidth;
+    box.classList.toggle("filled", !!has);
+    if (has) box.classList.add("flash");
+  }
+  function onChange(e) {
+    var el = e.target;
+    if (!el || !el.name) return;
+    var now = Date.now();
+    if (!first) first = now;
+    last = now;
+    mark(el);
+    render();
+  }
+  form.addEventListener("input", onChange);
+  form.addEventListener("change", onChange);
+  $("save").addEventListener("click", function () {
+    $("saved").textContent = "一時保存しました（" + clock(Date.now()) + "・このページの中だけ）";
+  });
+  $("clear").addEventListener("click", function () {
+    form.reset();
+    Array.prototype.forEach.call(document.querySelectorAll(".field"), function (b) { b.classList.remove("filled", "flash"); });
+    $("saved").textContent = "";
+    first = null; last = null; t0 = null;
+    render();
+  });
+  $("m-go").addEventListener("click", function () { t0 = Date.now(); first = null; last = null; render(); });
+  $("m-reset").addEventListener("click", function () { t0 = null; first = null; last = null; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
